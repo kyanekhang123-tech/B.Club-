@@ -194,26 +194,28 @@ function getToday() {
 
     return `${year}-${month}-${day}`;
 }
- state.date = getToday();
- function tick() {
+ 
+function tick() {
     const now = new Date();
 
-    // Chỉ hiển thị giờ và phút theo thiết bị
-    $('#clock').textContent = now.toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-    });
+    // Giờ và phút theo thiết bị truy cập
+    $('#clock').textContent =
+        now.toLocaleTimeString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
 
-    // Cập nhật thời gian đánh trên sân
+    // Thời gian đánh trên sân
     $$('.elapsed').forEach((el, i) => {
         const c = state.courts[i];
+
         if (c && c.startedAt) {
             el.textContent = fmt(Date.now() - c.startedAt);
         }
     });
 
-    // Cập nhật thời gian chờ
+    // Thời gian chờ
     $$('.wait').forEach(el => {
         const id = el.closest('.queue-card')?.dataset.playerId;
         const p = player(id);
@@ -223,5 +225,10 @@ function getToday() {
         }
     });
 }
+
+// Khởi chạy đồng hồ
+tick();
+setInterval(tick, 1000);
+
 </script>
 </body></html>
