@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c83d98">
+<title>Phao Lô B.Club – Quản lý sân cầu</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--pink:#c83d98;--pink2:#f8e7f2;--green:#218d68;--mint:#e0f4eb;--ink:#20232b;--muted:#737985;--line:#e5e7eb;--bg:#f6f7f9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.top{background:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--pink2);display:grid;place-items:center;font-size:25px}
+.brand h1{font-size:20px;color:var(--pink);margin:0}.sub{font-size:12px;color:var(--muted)}.clock{margin-left:auto;font-size:23px;font-weight:750;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px 10px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:23px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tab{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;font-weight:700}.tab.active{background:var(--pink);color:white;border-color:var(--pink)}
+.hint{color:var(--muted);font-size:13px;margin:12px 0}.court-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.court{background:var(--mint);border:2px solid #a9dfc7;border-radius:20px;padding:11px;min-width:0}.court-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.court-head strong{font-size:18px}.elapsed{background:#fff;border-radius:20px;padding:4px 10px;color:var(--green);font-weight:750;font-variant-numeric:tabular-nums}
+.pair-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#48836d;margin:8px 2px 4px}.person{background:#fff;border-radius:12px;padding:9px 10px;margin:5px 0;display:flex;align-items:center;justify-content:space-between;gap:5px;box-shadow:0 1px 2px #163b2a12}.person b{overflow-wrap:anywhere}.person small{color:var(--muted);white-space:nowrap}.empty{color:#81988e;text-align:center;padding:15px;background:#ffffff80;border-radius:12px}
+.actions{display:flex;gap:7px;margin-top:10px}.btn{padding:10px 12px;border-radius:11px;font-weight:700}.btn.green{background:#fff;color:var(--green);border:1.5px solid var(--green);flex:1}.btn.gray{background:#fff;color:#666;flex:1}.btn.pink{background:var(--pink);color:#fff}.btn.dark{background:#222633;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.addbox,.panel,.queue-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0}.addrow{display:flex;gap:8px}.addrow input{min-width:0;flex:1}.field{width:100%;padding:11px 12px;border:1px solid #d9dce2;border-radius:11px;background:#fff;color:var(--ink)}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.filter{padding:10px 4px;border-radius:11px;background:#fff;border:1px solid var(--line);font-weight:650}.filter.active{background:var(--pink2);border-color:#e6a5ce;color:#a52d79}
+.queue-card{display:flex;align-items:center;gap:10px;padding:13px}.qmain{flex:1;min-width:0}.qname{font-size:16px;font-weight:750}.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.tag{font-size:11px;background:#f1f3f5;color:#68707b;border-radius:20px;padding:3px 8px}.wait{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.waitlabel{font-size:11px;color:var(--muted);text-align:right}.qactions{display:flex;gap:5px;margin-top:8px}.mini{background:#f5f5f6;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:650}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.section-title h2{font-size:18px;margin:0}.muted{color:var(--muted)}.hidden{display:none!important}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:8}.nav{background:transparent;color:#777;display:grid;justify-items:center;gap:2px;font-size:11px}.nav .ico{font-size:20px}.nav.active{color:var(--pink);font-weight:750}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);box-shadow:0 15px 60px #0003}dialog::backdrop{background:#15192388}.modal-title{font-size:19px;font-weight:800;margin:0 0 12px}.formgrid{display:grid;gap:10px}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions button{flex:1}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#222633;color:#fff;padding:11px 16px;border-radius:12px;z-index:10;box-shadow:0 5px 25px #0003;max-width:90vw;text-align:center}
+@media(max-width:520px){.wrap{padding:12px}.stats{gap:6px}.stat{padding:10px 8px}.stat span{font-size:11px}.stat b{font-size:21px}.court-grid{gap:9px}.court{padding:9px}.court-head strong{font-size:16px}.person{padding:8px;font-size:13px}.actions .btn{font-size:12px;padding:9px 5px}.clock{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="logo">🏸</div><div><h1 id="clubName">Phao Lô B.Club</h1><div class="sub" id="today"></div></div><div class="clock" id="clock">--:--</div></div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><span>Có mặt</span><b id="presentCount">0</b></div>
+ <div class="stat"><span>Trên sân</span><b id="courtCount">0</b></div>
+ <div class="stat"><span>Đang chờ</span><b id="queueCount">0</b></div>
+ <div class="stat"><span>Sân đánh</span><b id="activeCourts">0/4</b></div>
+</section>
+<div class="tabs"><button class="tab active" id="courtsTab">Sân <span id="fullLabel">Đủ</span></button><button class="tab" id="queueTab">Hàng chờ <span id="queueBadge">0</span></button></div>
+<section id="courtsView">
+ <div class="hint">Chạm tên để chỉnh sửa. Mỗi sân gồm 2 người đang đánh và 2 người chuẩn bị lượt tiếp theo.</div>
+ <div class="court-grid" id="courtGrid"></div>
+ <div class="addbox"><div class="section-title"><h2>＋ Thêm người chơi</h2><span class="muted">vào hàng chờ</span></div><div class="addrow"><input class="field" id="quickName" placeholder="Nhập tên người chơi"><button class="btn pink" id="quickAdd">Thêm</button></div></div>
+</section>
+<section id="queueView" class="hidden">
+ <input class="field" id="search" placeholder="Tìm tên trong hàng chờ">
+ <div class="filters"><button class="filter active" data-filter="all">Tất cả</button><button class="filter" data-filter="waiting">Chưa đánh</button><button class="filter" data-filter="played">Đã đánh</button></div>
+ <div class="section-title"><h2>Danh sách người chơi</h2><div style="display:flex;gap:6px"><button class="btn gray" id="autoAssign">Xếp tự động</button><button class="btn pink" id="addOpen">＋ Thêm</button></div></div>
+ <div id="queueList"></div>
+</section>
+<section id="peopleView" class="hidden">
+ <div class="section-title"><h2>Thống kê người chơi</h2><button class="btn gray" id="exportBtn">Xuất CSV</button></div><div id="peopleList"></div>
+</section>
+<section id="reportView" class="hidden">
+ <div class="panel"><h2 style="margin-top:0">Tổng kết buổi chơi</h2><div id="reportStats"></div><button class="btn dark" id="resetDay">Kết thúc ngày / tạo buổi mới</button></div>
+ <div class="panel"><b>Lưu ý dữ liệu</b><p class="muted">Dữ liệu được lưu trên thiết bị này. Hãy sao lưu trước khi xóa dữ liệu trình duyệt hay đổi điện thoại.</p><button class="btn gray" id="backupBtn">Tải bản sao lưu JSON</button><label class="btn gray" style="display:inline-block;margin-top:8px">Khôi phục JSON<input type="file" id="restoreFile" accept="application/json" hidden></label></div>
+</section>
+</main>
+<nav class="bottom">
+<button class="nav active" data-view="courtsView"><span class="ico">▦</span>Sân</button>
+<button class="nav" data-view="peopleView"><span class="ico">♙</span>Khách</button>
+<button class="nav" data-view="queueView"><span class="ico">◷</span>Hàng chờ</button>
+<button class="nav" data-view="reportView"><span class="ico">▤</span>Báo cáo</button>
+</nav>
+<dialog id="personDialog"><form method="dialog" id="personForm"><h3 class="modal-title" id="personDialogTitle">Thêm người chơi</h3><div class="formgrid">
+<input class="field" id="personName" placeholder="Họ tên" required>
+<select class="field" id="personGender"><option value="">Giới tính chưa chọn</option><option>Nam</option><option>Nữ</option></select>
+<select class="field" id="personLevel"><option value="">Trình độ chưa chọn</option><option>TB-</option><option>TB</option><option>TB+</option><option>Khá</option><option>Mạnh</option></select>
+</div><div class="modal-actions"><button class="btn gray" value="cancel">Hủy</button><button class="btn pink" id="savePerson" value="default">Lưu</button></div></form></dialog>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='phao-lo-bclub-v1';
+const now=()=>Date.now(),uid=()=>Math.random().toString(36).slice(2,10);
+const initial=()=>({club:'Phao Lô B.Club',date:new Date().toLocaleDateString('vi-VN'),players:[],courts:Array.from({length:4},(_,i)=>({id:i+1,players:[],startedAt:null,sets:0})),history:[]});
+let state=load(),editingId=null,filter='all';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||initial()}catch{return initial()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.add('hidden'),2200)}
+function player(id){return state.players.find(p=>p.id===id)}
+function present(){return state.players.filter(p=>p.status!=='left')}
+function onCourt(){return state.courts.flatMap(c=>c.players)}
+function queued(){return state.players.filter(p=>p.status==='waiting').sort((a,b)=>a.joinedAt-b.joinedAt)}
+function fmt(ms){let s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60);return m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`:`${m}’`}
+function render(){
+ $('#clubName').textContent=state.club;$('#today').textContent='Buổi chơi · '+state.date;
+ $('#presentCount').textContent=present().length;$('#courtCount').textContent=onCourt().length;$('#queueCount').textContent=queued().length;
+ $('#activeCourts').textContent=state.courts.filter(c=>c.players.length>0).length+'/4';$('#queueBadge').textContent=queued().length;
+ $('#courtGrid').innerHTML=state.courts.map(c=>courtHTML(c)).join('');
+ $('#queueList').innerHTML=queued().filter(p=>(p.name.toLowerCase().includes($('#search').value.toLowerCase()))&&(filter==='all'||(filter==='played'?p.played>0:p.played===0))).map(p=>queueHTML(p)).join('')||'<div class="panel muted">Chưa có người trong danh sách này.</div>';
+ $('#peopleList').innerHTML=present().map(p=>`<div class="queue-card"><div class="qmain"><div class="qname">${esc(p.name)}</div><div class="tags"><span class="tag">${p.gender||'Chưa rõ giới tính'}</span><span class="tag">${p.level||'Chưa có trình độ'}</span><span class="tag">Đã đánh ${p.played||0} set</span></div></div><button class="mini" onclick="editPlayer('${p.id}')">Sửa</button><button class="mini" onclick="leave('${p.id}')">Ra về</button></div>`).join('')||'<div class="panel muted">Chưa có người chơi.</div>';
+ $('#reportStats').innerHTML=`<p>Người có mặt: <b>${present().length}</b></p><p>Đang ở sân: <b>${onCourt().length}</b></p><p>Đang chờ: <b>${queued().length}</b></p><p>Tổng lượt set đã hoàn thành: <b>${state.players.reduce((n,p)=>n+(p.played||0),0)}</b></p>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function courtHTML(c){
+ const names=c.players.map(id=>player(id)).filter(Boolean),active=names.slice(0,2),next=names.slice(2,4);
+ return `<article class="court"><div class="court-head"><strong>Sân ${c.id}</strong><span class="elapsed">${c.startedAt?fmt(now()-c.startedAt):'0’'}</span></div>
+ <div class="pair-label">Đang đánh · ${active.length}/2</div>${active.map(p=>`<div class="person" onclick="editPlayer('${p.id}')"><b>${esc(p.name)}</b><small>${p.gender||''} ${p.level||''}</small></div>`).join('')||'<div class="empty">Chưa có người đánh</div>'}
+ <div class="pair-label">Lượt kế tiếp · ${next.length}/2</div>${next.map(p=>`<div class="person" onclick="editPlayer('${p.id}')"><b>${esc(p.name)}</b><small>${p.gender||''} ${p.level||''}</small></div>`).join('')||'<div class="empty">Còn chỗ trống</div>'}
+ <div class="actions"><button class="btn green" onclick="finishSet(${c.id})" ${active.length<2?'disabled':''}>Xong set</button><button class="btn gray" onclick="clearCourt(${c.id})">Trống sân</button></div>
+ <button class="mini" style="margin-top:7px;width:100%" onclick="assignToCourt(${c.id})">＋ Xếp người từ hàng chờ</button></article>`;
+}
+function queueHTML(p){return `<article class="queue-card" data-player-id="${p.id}"><div class="qmain"><div class="qname">${esc(p.name)}</div><div class="tags"><span class="tag">${p.gender||'Chưa rõ'}</span><span class="tag">${p.level||'Chưa có trình'}</span><span class="tag">Set ${p.played||0}</span>${p.lastPlayedAt?'<span class="tag">Đã từng đánh</span>':'<span class="tag">Chưa đánh</span>'}</div><div class="muted" style="font-size:12px;margin-top:5px">Đã chơi ${p.totalPlayMinutes||0} phút</div></div><div><div class="wait">${fmt(now()-p.joinedAt)}</div><div class="waitlabel">Thời gian chờ</div></div><div><button class="mini" onclick="editPlayer('${p.id}')">Sửa</button><button class="mini" onclick="leave('${p.id}')">Ra về</button></div></article>`}
+function addPlayer(name,gender='',level=''){if(!name.trim())return;state.players.push({id:uid(),name:name.trim(),gender,level,status:'waiting',joinedAt:now(),played:0,totalPlayMinutes:0,lastPlayedAt:null});save();toast('Đã thêm vào hàng chờ')}
+function finishSet(cid){let c=state.courts.find(x=>x.id===cid);if(!c||c.players.length<2)return;const old=c.players.splice(0,2);old.forEach(id=>{let p=player(id);if(p){p.played=(p.played||0)+1;p.lastPlayedAt=now();p.status='waiting';p.joinedAt=now();p.totalPlayMinutes=(p.totalPlayMinutes||0)+Math.max(0,Math.round((now()-(c.startedAt||now()))/60000));}});c.sets++;let promoted=c.players.splice(0,2);c.players=promoted;c.startedAt=promoted.length?now():null;promoted.forEach(id=>{let p=player(id);if(p)p.status='court'});while(c.players.length<4&&queued().length){let p=queued()[0];p.status='court';c.players.push(p.id);if(c.players.length===2)c.startedAt=now()}save();toast(`Đã kết thúc set ${c.sets} ở Sân ${cid}`)}
+function autoAssign(){let q=queued().slice();if(!q.length){toast('Hàng chờ đang trống');return}let placed=0;for(const c of state.courts){while(c.players.length<4&&q.length){let p=q.shift();p.status='court';c.players.push(p.id);placed++;if(c.players.length>=2&&!c.startedAt)c.startedAt=now()}}save();toast(placed?`Đã xếp tự động ${placed} người vào sân`:'Các sân đã đủ người')}
+function assignToCourt(cid){let c=state.courts.find(x=>x.id===cid),free=4-c.players.length;if(!free){toast('Sân đã đủ 4 người');return}let q=queued();if(!q.length){toast('Hàng chờ đang trống');return}q.slice(0,free).forEach(p=>{p.status='court';c.players.push(p.id)});if(c.players.length>=2&&!c.startedAt)c.startedAt=now();save();toast('Đã xếp người vào Sân '+cid)}
+function clearCourt(cid){let c=state.courts.find(x=>x.id===cid);if(!c.players.length)return;if(!confirm('Chuyển toàn bộ người ở Sân '+cid+' về hàng chờ?'))return;c.players.forEach(id=>{let p=player(id);if(p){p.status='waiting';p.joinedAt=now()}});c.players=[];c.startedAt=null;save()}
+function editPlayer(id){let p=player(id);if(!p)return;editingId=id;$('#personDialogTitle').textContent='Chỉnh sửa người chơi';$('#personName').value=p.name;$('#personGender').value=p.gender||'';$('#personLevel').value=p.level||'';$('#personDialog').showModal()}
+function leave(id){let p=player(id);if(!p)return;if(!confirm('Xác nhận '+p.name+' ra về?'))return;state.courts.forEach(c=>{c.players=c.players.filter(x=>x!==id);if(c.players.length<2)c.startedAt=null});p.status='left';save()}
+function openAdd(){editingId=null;$('#personDialogTitle').textContent='Thêm người chơi';$('#personName').value='';$('#personGender').value='';$('#personLevel').value='';$('#personDialog').showModal()}
+$('#personForm').addEventListener('submit',e=>{e.preventDefault();let name=$('#personName').value.trim();if(!name)return;if(editingId){let p=player(editingId);p.name=name;p.gender=$('#personGender').value;p.level=$('#personLevel').value;save();toast('Đã cập nhật')}else addPlayer(name,$('#personGender').value,$('#personLevel').value);$('#personDialog').close()});
+$('#quickAdd').onclick=()=>{addPlayer($('#quickName').value);$('#quickName').value=''};$('#quickName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#quickAdd').click()});
+$('#addOpen').onclick=openAdd;$('#autoAssign').onclick=autoAssign;$('#search').oninput=render;
+$$('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+function view(id){['courtsView','queueView','peopleView','reportView'].forEach(v=>$('#'+v).classList.toggle('hidden',v!==id));$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===id));$('#courtsTab').classList.toggle('active',id==='courtsView');$('#queueTab').classList.toggle('active',id==='queueView')}
+$$('.nav').forEach(n=>n.onclick=()=>view(n.dataset.view));$('#courtsTab').onclick=()=>view('courtsView');$('#queueTab').onclick=()=>view('queueView');
+$('#exportBtn').onclick=()=>{let rows=[['Tên','Giới tính','Trình độ','Số set','Tổng phút','Trạng thái'],...present().map(p=>[p.name,p.gender,p.level,p.played,p.totalPlayMinutes,p.status])];download('phao-lo-danh-sach.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('#backupBtn').onclick=()=>download('phao-lo-backup.json',JSON.stringify(state,null,2),'application/json');
+$('#restoreFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.players||!d.courts)throw Error();state=d;save();toast('Khôi phục thành công')}catch{toast('File sao lưu không hợp lệ')}};
+$('#resetDay').onclick=()=>{if(!confirm('Kết thúc buổi chơi? Danh sách hiện tại sẽ được lưu vào lịch sử và làm mới.'))return;state.history.push({date:state.date,players:state.players,courts:state.courts,closedAt:now()});state=initial();save();view('courtsView');toast('Đã tạo buổi chơi mới')};
+function tick(){$('#clock').textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});$$('.elapsed').forEach((el,i)=>{let c=state.courts[i];if(c&&c.startedAt)el.textContent=fmt(now()-c.startedAt)});$$('.wait').forEach(el=>{let id=el.closest('.queue-card')?.dataset.playerId,p=player(id);if(p)el.textContent=fmt(now()-p.joinedAt)})}
+render();tick();setInterval(tick,1000);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
