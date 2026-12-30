@@ -76,9 +76,9 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);box-shadow
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='phao-lo-bclub-v1';
 const now=()=>Date.now(),uid=()=>Math.random().toString(36).slice(2,10);
-const initial=()=>({club:'Phao Lô B.Club',date:new Date().toLocaleDateString('vi-VN'),players:[],courts:Array.from({length:4},(_,i)=>({id:i+1,players:[],startedAt:null,sets:0})),finance:{courtCost:0,shuttleCost:0,drinkCost:0,guestIncome:0},history:[]});
+const initial=()=>({club:'Phao Lô B.Club',date:new Date().toLocaleDateString('vi-VN'),players:[],courts:Array.from({length:4},(_,i)=>({id:i+1,players:[],startedAt:null,sets:0})),completedSets:0,finance:{courtCost:0,shuttleCost:0,drinkCost:0,guestIncome:0},history:[]});
 let state=load(),editingId=null,filter='all';
-function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||initial();d.finance={courtCost:0,shuttleCost:0,drinkCost:0,guestIncome:0,...(d.finance||{})};return d}catch{return initial()}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||initial();d.finance={courtCost:0,shuttleCost:0,drinkCost:0,guestIncome:0,...(d.finance||{})};d.completedSets=Number(d.completedSets)||0;d.players.forEach(p=>p.restSets=Number(p.restSets)||0);return d}catch{return initial()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.add('hidden'),2200)}
 function player(id){return state.players.find(p=>p.id===id)}
@@ -107,9 +107,9 @@ function courtHTML(c){
 }
 function queueHTML(p){return `<article class="queue-card" data-player-id="${p.id}"><div class="qmain"><div class="qname">${esc(p.name)}</div><div class="tags"><span class="tag">${p.gender||'Chưa rõ'}</span><span class="tag">${p.level||'Chưa có trình'}</span><span class="tag">Set ${p.played||0}</span>${p.lastPlayedAt?'<span class="tag">Đã từng đánh</span>':'<span class="tag">Chưa đánh</span>'}</div><div class="muted" style="font-size:12px;margin-top:5px">Đã chơi ${p.totalPlayMinutes||0} phút</div></div><div><div class="wait">${fmt(now()-p.joinedAt)}</div><div class="waitlabel">Thời gian chờ</div></div><div><button class="mini" onclick="editPlayer('${p.id}')">Sửa</button><button class="mini" onclick="leave('${p.id}')">Ra về</button></div></article>`}
 function addPlayer(name,gender='',level=''){if(!name.trim())return;state.players.push({id:uid(),name:name.trim(),gender,level,status:'waiting',joinedAt:now(),played:0,totalPlayMinutes:0,lastPlayedAt:null});save();toast('Đã thêm vào hàng chờ')}
-function finishSet(cid){let c=state.courts.find(x=>x.id===cid);if(!c||!c.players.length)return;if(!confirm('Kết thúc set ở Sân '+cid+'? Tất cả người chơi sẽ được chuyển về hàng chờ.'))return;const ids=[...c.players];ids.forEach(id=>{let p=player(id);if(p){p.played=(p.played||0)+1;p.lastPlayedAt=now();p.status='waiting';p.joinedAt=now();p.totalPlayMinutes=(p.totalPlayMinutes||0)+Math.max(0,Math.round((now()-(c.startedAt||now()))/60000));}});c.players=[];c.startedAt=null;c.sets=(c.sets||0)+1;save();const next=autoAssignToCourt(cid);if(next.ok)toast('Đã xong set. Tự động xếp 4 người tiếp theo vào Sân '+cid);else toast('Đã xong set. '+next.message)}
+function finishSet(cid){let c=state.courts.find(x=>x.id===cid);if(!c||!c.players.length)return;if(!confirm('Kết thúc set ở Sân '+cid+'? Tất cả người chơi sẽ được chuyển về hàng chờ và nghỉ một set.'))return;const ids=[...c.players];state.completedSets=(state.completedSets||0)+1;state.players.forEach(p=>{if((p.restSets||0)>0)p.restSets=Math.max(0,p.restSets-1)});ids.forEach(id=>{let p=player(id);if(p){p.played=(p.played||0)+1;p.lastPlayedAt=now();p.status='waiting';p.joinedAt=now();p.restSets=1;p.totalPlayMinutes=(p.totalPlayMinutes||0)+Math.max(0,Math.round((now()-(c.startedAt||now()))/60000));}});c.players=[];c.startedAt=null;c.sets=(c.sets||0)+1;save();const next=autoAssignToCourt(cid);if(next.ok)toast('Đã xong set. Người vừa đánh nghỉ một set; đã xếp đội hình mới vào Sân '+cid);else toast('Đã xong set. Người vừa đánh sẽ nghỉ một set. '+next.message)}
 let assigningCourtId=null;
-function assignToCourt(cid){let c=state.courts.find(x=>x.id===cid);if(!c)return;let free=4-c.players.length;if(free<=0){toast('Sân đã đủ 4 người');return}assigningCourtId=cid;let q=queued();$('#assignTitle').textContent='Chọn người vào Sân '+cid;$('#assignHint').textContent='Chọn thủ công hoặc dùng Tự động chọn. Tự động: đủ 2 nam + 2 nữ, ghép theo trình độ và ưu tiên người ít set hơn. Còn '+free+' chỗ.';$('#assignList').innerHTML=q.map(p=>'<label class="assign-option"><input type="checkbox" value="'+p.id+'"><span><b>'+esc(p.name)+'</b><small class="muted"> · '+(p.gender||'Chưa rõ')+' · '+(p.level||'Chưa có trình độ')+'</small></span></label>').join('')||'<div class="empty">Hàng chờ đang trống</div>';$$('#assignList input').forEach(input=>input.onchange=()=>{let checked=$$('#assignList input:checked');if(checked.length>free){input.checked=false;toast('Sân chỉ còn chỗ cho '+free+' người')}});$('#assignDialog').showModal()}
+function assignToCourt(cid){let c=state.courts.find(x=>x.id===cid);if(!c)return;let free=4-c.players.length;if(free<=0){toast('Sân đã đủ 4 người');return}assigningCourtId=cid;let q=queued();$('#assignTitle').textContent='Chọn người vào Sân '+cid;$('#assignHint').textContent='Chọn thủ công hoặc dùng Tự động chọn. Tự động: đủ 2 nam + 2 nữ, ghép theo trình độ và ưu tiên người ít set hơn. Còn '+free+' chỗ.';$('#assignList').innerHTML=q.map(p=>'<label class="assign-option" style="'+((p.restSets||0)>0?'opacity:.48':'')+'"><input type="checkbox" value="'+p.id+'" '+((p.restSets||0)>0?'disabled':'')+'><span><b>'+esc(p.name)+'</b><small class="muted"> · '+(p.gender||'Chưa rõ')+' · '+(p.level||'Chưa có trình độ')+((p.restSets||0)>0?' · Nghỉ 1 set':'')+'</small></span></label>').join('')||'<div class="empty">Hàng chờ đang trống</div>';$$('#assignList input').forEach(input=>input.onchange=()=>{let checked=$$('#assignList input:checked');if(checked.length>free){input.checked=false;toast('Sân chỉ còn chỗ cho '+free+' người')}});$('#assignDialog').showModal()}
 
 const LEVEL_RANK={'Newbie':0,'Yếu':1,'TBY':2,'TB-':3,'TB':4,'TB+':5,'Khá':6,'Mạnh':7};
 function combinations(items,k){
@@ -135,28 +135,31 @@ function hasGenderPairs(males,females){
 function findAutomaticLineup(c){
  const current=c.players.map(player).filter(Boolean);
  if(current.length>=4)return {ok:false,message:'Sân đã đủ 4 người.'};
- if(current.some(p=>p.gender!=='Nam'&&p.gender!=='Nữ'))return {ok:false,message:'Người đang ở sân cần có giới tính Nam/Nữ để tự động cân đội hình.'};
+ if(current.some(p=>p.gender!=='Nam'&&p.gender!=='Nữ'))return {ok:false,message:'Cần chọn giới tính Nam/Nữ cho người đang ở sân.'};
  const currentM=current.filter(p=>p.gender==='Nam'),currentF=current.filter(p=>p.gender==='Nữ');
- const needM=2-currentM.length,needF=2-currentF.length;
- if(needM<0||needF<0||needM+needF!==4-current.length)return {ok:false,message:'Tự động chỉ xếp đội hình đúng 2 nam và 2 nữ. Hãy làm trống sân hoặc điều chỉnh đội hình.'};
- const pool=queued().filter(p=>(p.gender==='Nam'||p.gender==='Nữ')&&p.level in LEVEL_RANK)
-  .sort((a,b)=>(a.played||0)-(b.played||0)||a.joinedAt-b.joinedAt);
- const maleSets=combinations(pool.filter(p=>p.gender==='Nam'),needM);
- const femaleSets=combinations(pool.filter(p=>p.gender==='Nữ'),needF);
+ const pool=queued().filter(p=>(p.gender==='Nam'||p.gender==='Nữ')&&(p.restSets||0)===0&&p.level in LEVEL_RANK);
+ const patterns=[[4,0],[2,2],[0,4]];
  let best=null;
- for(const ms of maleSets)for(const fs of femaleSets){
-  const males=[...currentM,...ms],females=[...currentF,...fs];
-  if(!hasGenderPairs(males,females))continue;
-  const picked=[...ms,...fs],counts=picked.map(p=>p.played||0);
-  const total=counts.reduce((a,b)=>a+b,0),max=Math.max(0,...counts);
-  const ranks=[...males,...females].map(p=>LEVEL_RANK[p.level]);
-  const spread=Math.max(...ranks)-Math.min(...ranks);
-  const wait=picked.reduce((n,p)=>n+(now()-(p.joinedAt||now())),0);
-  const score=[total,max,spread,-wait,Math.random()];
-  if(!best||score.some((v,i)=>v!==best.score[i]&&score.slice(0,i).every((x,j)=>x===best.score[j])&&v<best.score[i]))best={picked,score};
+ for(const [targetM,targetF] of patterns){
+  const needM=targetM-currentM.length,needF=targetF-currentF.length;
+  if(needM<0||needF<0||needM+needF!==4-current.length)continue;
+  const maleSets=combinations(pool.filter(p=>p.gender==='Nam'),needM);
+  const femaleSets=combinations(pool.filter(p=>p.gender==='Nữ'),needF);
+  for(const ms of maleSets)for(const fs of femaleSets){
+   const males=[...currentM,...ms],females=[...currentF,...fs];
+   if(targetM===2&&targetF===2&&!hasGenderPairs(males,females))continue;
+   const picked=[...ms,...fs],all=[...males,...females];
+   const counts=picked.map(p=>p.played||0);
+   const total=counts.reduce((a,b)=>a+b,0),max=Math.max(0,...counts);
+   const ranks=all.map(p=>LEVEL_RANK[p.level]);
+   const spread=ranks.length?Math.max(...ranks)-Math.min(...ranks):0;
+   const wait=picked.reduce((n,p)=>n+(now()-(p.joinedAt||now())),0);
+   const score=[total,max,spread,-wait,Math.random()];
+   if(!best||score.some((v,i)=>v!==best.score[i]&&score.slice(0,i).every((x,j)=>x===best.score[j])&&v<best.score[i]))best={picked,score,format:targetM+' nam + '+targetF+' nữ'};
+  }
  }
- if(!best)return {ok:false,message:'Chưa tìm được nhóm phù hợp đủ 2 nam + 2 nữ và đúng điều kiện trình độ.'};
- return {ok:true,ids:best.picked.map(p=>p.id)};
+ if(!best)return {ok:false,message:'Chưa đủ người hợp lệ để tạo đội hình 2 nam + 2 nam, 2 nam + 2 nữ hoặc 2 nữ + 2 nữ. Người vừa đánh vẫn đang nghỉ một set.'};
+ return {ok:true,ids:best.picked.map(p=>p.id),format:best.format};
 }
 function autoAssignToCourt(cid){
  const c=state.courts.find(x=>x.id===cid);if(!c)return {ok:false,message:'Không tìm thấy sân.'};
@@ -166,7 +169,7 @@ function autoAssignToCourt(cid){
  if($('#assignDialog').open)$('#assignDialog').close();
  save();return {ok:true,ids:result.ids};
 }
-function confirmAssign(){let c=state.courts.find(x=>x.id===assigningCourtId);if(!c)return;let ids=$$('#assignList input:checked').map(x=>x.value);if(!ids.length){toast('Bạn chưa chọn người chơi');return}ids.forEach(id=>{let p=player(id);if(p&&p.status==='waiting'&&c.players.length<4){p.status='court';c.players.push(id)}});if(c.players.length&&!c.startedAt)c.startedAt=now();$('#assignDialog').close();save();toast('Đã xếp '+ids.length+' người vào Sân '+c.id)}
+function confirmAssign(){let c=state.courts.find(x=>x.id===assigningCourtId);if(!c)return;let ids=$$('#assignList input:checked').map(x=>x.value);if(!ids.length){toast('Bạn chưa chọn người chơi');return}ids.forEach(id=>{let p=player(id);if(p&&p.status==='waiting'&&(p.restSets||0)===0&&c.players.length<4){p.status='court';c.players.push(id)}});if(c.players.length&&!c.startedAt)c.startedAt=now();$('#assignDialog').close();save();toast('Đã xếp '+c.players.length+' người vào Sân '+c.id)}
 function clearCourt(cid){let c=state.courts.find(x=>x.id===cid);if(!c.players.length)return;if(!confirm('Chuyển toàn bộ người ở Sân '+cid+' về hàng chờ?'))return;c.players.forEach(id=>{let p=player(id);if(p){p.status='waiting';p.joinedAt=now()}});c.players=[];c.startedAt=null;save()}
 function editPlayer(id){let p=player(id);if(!p)return;editingId=id;$('#personDialogTitle').textContent='Chỉnh sửa người chơi';$('#personName').value=p.name;$('#personGender').value=p.gender||'';$('#personLevel').value=p.level||'';$('#personDialog').showModal()}
 function leave(id){let p=player(id);if(!p)return;if(!confirm('Xác nhận '+p.name+' ra về?'))return;state.courts.forEach(c=>{c.players=c.players.filter(x=>x!==id);if(c.players.length<2)c.startedAt=null});p.status='left';save()}
