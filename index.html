@@ -186,7 +186,30 @@ $('#backupBtn').onclick=()=>download('phao-lo-backup.json',JSON.stringify(state,
 $('#restoreFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.players||!d.courts)throw Error();state=d;save();toast('Khôi phục thành công')}catch{toast('File sao lưu không hợp lệ')}};
 ['courtCost','shuttleCost','drinkCost','guestIncome'].forEach(id=>$('#'+id).addEventListener('change',e=>{state.finance[id]=Math.max(0,Number(e.target.value)||0);save()}));
 $('#resetDay').onclick=()=>{if(!confirm('Kết thúc buổi chơi? Danh sách hiện tại và thu chi sẽ được lưu vào lịch sử, sau đó làm mới.'))return;state.history.push({date:state.date,players:state.players,courts:state.courts,finance:state.finance,closedAt:now()});state=initial();save();view('courtsView');toast('Đã tạo buổi chơi mới')};
-function tick(){const vnNow=new Date();$('#clock').textContent=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(vnNow);$('.elapsed').forEach((el,i)=>{let c=state.courts[i];if(c&&c.startedAt)el.textContent=fmt(now()-c.startedAt)});$('.wait').forEach(el=>{let id=el.closest('.queue-card')?.dataset.playerId,p=player(id);if(p)el.textContent=fmt(now()-p.joinedAt)})}
-render();tick();setInterval(tick,1000);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+function tick() {
+  const vnNow = new Date();
+  $('#clock').textContent = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).format(vnNow);
+
+  Array.from($('.elapsed')).forEach((el, i) => {
+    const c = state.courts[i];
+    if (c && c.startedAt) {
+      el.textContent = fmt(now() - c.startedAt);
+    }
+  });
+
+  Array.from($('.wait')).forEach((el) => {
+    const id = el.closest('.queue-card')?.dataset.playerId;
+    const p = player(id);
+    if (p) {
+      el.textContent = fmt(now() - p.joinedAt);
+    }
+  });
+}
 </script>
 </body></html>
