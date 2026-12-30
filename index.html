@@ -188,27 +188,25 @@ $('#restoreFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0
 $('#resetDay').onclick=()=>{if(!confirm('Kết thúc buổi chơi? Danh sách hiện tại và thu chi sẽ được lưu vào lịch sử, sau đó làm mới.'))return;state.history.push({date:state.date,players:state.players,courts:state.courts,finance:state.finance,closedAt:now()});state=initial();save();view('courtsView');toast('Đã tạo buổi chơi mới')};
 
 
-function tick() {
-    const vnNow = new Date();
 
-    // Đồng hồ Việt Nam: 12 giờ, có AM/PM
-    $('#clock').textContent = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Ho_Chi_Minh',
+function tick() {
+    const now = new Date();
+
+    // Lấy giờ và phút theo múi giờ của thiết bị
+    $('#clock').textContent = now.toLocaleTimeString('vi-VN', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-    }).format(vnNow);
+        hour12: false
+    });
 
-    // Ngày tháng Việt Nam: DD/MM/YYYY
-    const vnDate = new Intl.DateTimeFormat('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
+    // Ngày tháng theo thiết bị truy cập
+    const deviceDate = now.toLocaleDateString('vi-VN', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric'
-    }).format(vnNow);
+    });
 
-    $('#today').textContent = 'Buổi chơi · ' + vnDate;
+    $('#today').textContent = 'Buổi chơi · ' + deviceDate;
 
     // Cập nhật thời gian đánh trên sân
     $$('.elapsed').forEach((el, i) => {
@@ -228,6 +226,7 @@ function tick() {
         }
     });
 }
+
 
 
 </script>
